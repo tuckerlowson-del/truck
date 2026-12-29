@@ -102,7 +102,7 @@ async function walk(dir, output = []) {
 }
 
 const carFiles = await walk(path.join(packsRoot, "kenney-car-kit"));
-const modelCandidates = carFiles.filter(file => /\.(glb|gltf)$/i.test(file));
+const modelCandidates = carFiles.filter(file => /\.glb$/i.test(file));
 const pick = patterns => modelCandidates.find(file => patterns.some(pattern => pattern.test(path.basename(file)))) || null;
 const npcCar = pick([/sedan/i, /car.*sport/i, /police/i, /taxi/i]);
 const utilityCar = pick([/pickup/i, /van/i, /ambulance/i, /truck/i]);
