@@ -18,7 +18,7 @@ const jobs = [
 const state = {
   screen:"home", quality:"low", activeJob:null, speed:0, distance:0, fuel:92,
   engine:100, load:100, balance:24500, deliveries:0, rating:4.8,
-  gear:1, diff:false, handbrake:false, paused:false, camera:0,
+  gear:1, diff:false, handbrake:false, paused:false, camera:0, lateralOffset:0, renderedSurface:'asphalt',
   weather:"clear", surfaceOverride:"mixed", steer:0, throttle:0, brake:0,
   progress:0, lastTime:0, rainTime:0, noticeTimer:0, trafficCount:4,
   currentSurface:"asphalt", notification:"", engineStarted:false, audio:null,
@@ -139,7 +139,7 @@ function loadBundledModels() {
     if (manifest.models.semi) {
       loader.load(manifest.models.semi,(gltf)=>{
         const model=gltf.scene;
-        model.scale.setScalar(.45);
+        model.scale.setScalar(.68);
         model.rotation.y=Math.PI;
         model.position.set(0,0,0);
         model.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true;obj.frustumCulled=true;}});
@@ -180,7 +180,7 @@ function normalizeImportedVehicle(source,length) {
 function roadCenter(z) { return Math.sin((z+180)/155)*8 + Math.sin(z/410)*11; }
 function buildRoad() {
   const segment=18;
-  for (let i=0;i<175;i++) {
+  for (let i=0;i<92;i++) {
     const z=80-i*segment, next=roadCenter(z-segment*.5), angle=Math.atan2(roadCenter(z-segment)-roadCenter(z),segment);
     const road=new THREE.Mesh(new THREE.BoxGeometry(11.4,.18,segment+.4),material(0x454b4a,.94));
     road.position.set(next,.01,z-segment/2); road.rotation.y=angle; road.receiveShadow=true; scene.add(road); roadObjects.push(road);
@@ -197,7 +197,7 @@ function buildRoad() {
       shoulder.rotation.y=angle;
     }
   }
-  for (let i=0;i<22;i++) {
+  for (let i=0;i<8;i++) {
     const z=-30-i*125, x=roadCenter(z);
     for(const side of [-1,1]){
       const rail=box(scene,.16,.7,42,0x7c8985,x+side*8,1.0,z);
@@ -222,19 +222,19 @@ function buildBuilding(x,z,w=14,h=7,d=12,color=0x8b8270) {
   g.position.set(x,0,z); scene.add(g); sceneryObjects.push(g);
 }
 function buildScenery() {
-  for(let i=0;i<115;i++){
+  for(let i=0;i<58;i++){
     const z=45-i*30-rand(i*4)*35;
     const side=i%2?1:-1;
     const x=roadCenter(z)+side*(18+rand(i*9)*38);
     buildTree(x,z,.75+rand(i*5)*.65);
   }
-  for(let i=0;i<16;i++){
+  for(let i=0;i<8;i++){
     const z=-45-i*180;
     const side=i%2?1:-1;
     buildBuilding(roadCenter(z)+side*(34+rand(i*11)*14),z,12+rand(i)*13,5+rand(i+1)*9,10+rand(i+2)*8,i%3?0x8d887a:0x69787a);
   }
   // Small culverts and water cuts add a visual landmark to the roadside.
-  for(let i=0;i<4;i++){
+  for(let i=0;i<2;i++){
     const z=-260-i*390, x=roadCenter(z)+((i%2)?-26:26);
     const water=new THREE.Mesh(new THREE.BoxGeometry(16,.08,30),new THREE.MeshStandardMaterial({color:0x326c7b,roughness:.22,metalness:.15}));
     water.position.set(x,-.01,z); scene.add(water); sceneryObjects.push(water);
@@ -269,6 +269,7 @@ function buildTraffic() {
   }
 }
 function buildRain() {
+  if(rainPoints){scene.remove(rainPoints);rainPoints.geometry.dispose();rainPoints.material.dispose();}
   const count=state.quality==="low"?340:850;
   rainPositions=new Float32Array(count*3);
   for(let i=0;i<count;i++){
@@ -443,23 +444,34 @@ function updatePhysics(dt){
   readGamepad();
   const surface=surfaceAtDistance(),wet=state.weather==="rain"?0.72:state.weather==="snow"?.52:1;
   const offroad=surface==="mud"||surface==="gravel"||surface==="snow";
-  const diffFactor=state.diff?1.18:1;
-  const maxSpeed=surface==="mud"?(state.diff?31:18):surface==="gravel"?48:surface==="snow"?24:105;
-  const acceleration=(state.throttle*10.8*wet*diffFactor);
+  const diffFactor=state.diff?1.3:1;
+  const surfaceLimit=surface==="mud"?(state.diff?34:18):surface==="gravel"?54:surface==="snow"?26:110;
+  const gearLimits=[18,29,40,51,62,73,84,93,101,108,114,119,124];
+  if($("automatic").checked)state.gear=Math.min(13,Math.max(1,Math.floor(state.speed/9)+1));
+  const gearLimit=gearLimits[Math.max(0,Math.min(12,state.gear-1))];
+  const traction=surface==="mud"?(state.diff?1.0:.48):surface==="gravel"?.78:surface==="snow"?.46:1;
+  const gearPower=state.gear<=2?1.3:Math.max(.55,1.22-(state.gear-2)*.055);
+  const acceleration=state.throttle*10.2*wet*diffFactor*traction*gearPower;
   const braking=state.brake*23;
-  state.speed=THREE.MathUtils.clamp(state.speed+(acceleration-braking-(state.speed>0?1.8:0))*dt,0,maxSpeed);
+  state.speed=THREE.MathUtils.clamp(state.speed+(acceleration-braking-(state.speed>0?1.8:0))*dt,0,Math.min(surfaceLimit,gearLimit));
   if(state.handbrake)state.speed=Math.max(0,state.speed-30*dt);
   const steeringGrip=wet*(surface==="mud"?.54:surface==="gravel"?.72:surface==="snow"?.45:1);
   const steering=state.steer*state.speed*.035*steeringGrip;
-  truckRoot.position.x+=steering*dt;
-  const center=roadCenter(truckRoot.position.z);
-  const laneOffset=truckRoot.position.x-center;
+  state.lateralOffset=THREE.MathUtils.clamp(state.lateralOffset+steering*dt,-12,12);
+  truckRoot.position.z-=state.speed*dt*.22;
+  if(truckRoot.position.z < -1580)truckRoot.position.z=40;
+  truckRoot.position.x=roadCenter(truckRoot.position.z)+state.lateralOffset;
+  const laneOffset=state.lateralOffset;
   if(Math.abs(laneOffset)>6.6){
-    state.currentSurface=offroad?"mud":"gravel";
+    state.currentSurface=surface==="asphalt"?"gravel":surface;
     state.speed=Math.max(0,state.speed-(state.weather==="rain"?8:4)*dt);
     state.load=Math.max(60,state.load-.8*dt);
     if(Math.random()<.008)vibrate(35);
   }else state.currentSurface=surface;
+  if(state.currentSurface!==state.renderedSurface){
+    state.renderedSurface=state.currentSurface;
+    roadObjects.forEach(road=>road.material.color.setHex(roadColors[state.currentSurface]||roadColors.asphalt));
+  }
   const target=state.speed>0?Math.min(1,state.speed/90)*.5:0;
   truckRoot.rotation.y=THREE.MathUtils.lerp(truckRoot.rotation.y,-state.steer*.12,.06);
   truckRoot.rotation.z=THREE.MathUtils.lerp(truckRoot.rotation.z,-state.steer*.025,.05);
@@ -468,8 +480,6 @@ function updatePhysics(dt){
   if(state.activeJob)state.progress=Math.min(1,state.distance/state.activeJob.km);
   state.fuel=Math.max(0,state.fuel-(state.throttle*.03+state.speed*.00004)*dt);
   if(state.fuel<=0){state.speed=Math.max(0,state.speed-10*dt);state.throttle=0;notify("OUT OF FUEL — FIND A SERVICE DEPOT");}
-  truckRoot.position.z-=state.speed*dt*.22;
-  if(truckRoot.position.z < -1750)truckRoot.position.z=40;
   state.traffic.forEach(vehicle=>{
     vehicle.z+=vehicle.speed*dt*.22;
     if(vehicle.z>90)vehicle.z=-1450-Math.random()*220;
@@ -483,17 +493,15 @@ function updatePhysics(dt){
     }
   });
   if(state.activeJob&&!state.policeSeen&&state.progress>.24&&state.activeJob.type!=="offroad"){
-    state.policeSeen=true;
-    notify("TRAFFIC CHECKPOINT AHEAD");
+    state.policeSeen=true;notify("TRAFFIC CHECKPOINT AHEAD");
     setTimeout(()=>{if(state.screen==="drive")toast("Checkpoint cleared. Keep a safe speed.");},1800);
   }
   if(state.progress>=1)finishJob();
-  if(truckRoot.position.x>100||truckRoot.position.x< -100)truckRoot.position.x=0;
   audioUpdate();setDriveUi();drawMiniMap();
   const cameraOffset=state.camera===0?new THREE.Vector3(0,5.6,17):state.camera===1?new THREE.Vector3(0,2.3,-1.2):new THREE.Vector3(0,8,26);
   const targetCamera=truckRoot.position.clone().add(cameraOffset);
   camera.position.lerp(targetCamera,.08);
-  camera.lookAt(truckRoot.position.x, state.camera===1?2.1:1.8,truckRoot.position.z-7);
+  camera.lookAt(truckRoot.position.x,state.camera===1?2.1:1.8,truckRoot.position.z-7);
   if(state.weather==="rain"||state.weather==="snow")updateRain(dt);
 }
 function updateRain(dt){
@@ -541,8 +549,8 @@ function animate(time){
   }else{
     state.speed=0;
     const t=time*.00015;
-    camera.position.set(Math.sin(t)*1.2,5.4,18);
-    camera.lookAt(0,1,-1);
+    camera.position.set((truckRoot?.position.x||0)+Math.sin(t)*7,5.4,(truckRoot?.position.z||0)+20);
+    camera.lookAt(truckRoot?.position.x||0,1,truckRoot?.position.z||0);
     if(truckRoot)truckRoot.rotation.y=Math.sin(time*.00025)*.035;
     audioUpdate();
   }
