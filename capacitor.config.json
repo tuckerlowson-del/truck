@@ -1,0 +1,10 @@
+{
+  "appId": "com.novera.haulage",
+  "appName": "Novera Haulage",
+  "webDir": "dist",
+  "backgroundColor": "#081016",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {}
+}
