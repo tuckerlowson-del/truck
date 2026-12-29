@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <meta name="theme-color" content="#081016">
+  <meta name="description" content="Novera Haulage — an offline-first South African trucking simulator.">
+  <title>Novera Haulage</title>
+</head>
+<body>
+  <div id="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">N</div><div><strong>NOVERA</strong><small>HAULAGE</small></div></div>
+      <div class="profile"><div class="avatar">TH</div><div><strong>Transport Driver</strong><small>Rookie · Level 1</small></div><span class="online-dot"></span></div>
+      <nav class="navigation">
+        <button class="nav-item active" data-screen="home"><span>▦</span> Overview</button>
+        <button class="nav-item" data-screen="jobs"><span>▤</span> Freight market <b id="job-count">08</b></button>
+        <button class="nav-item" data-screen="garage"><span>▰</span> Garage</button>
+        <button class="nav-item" data-screen="map"><span>⌖</span> Route map</button>
+        <button class="nav-item" data-screen="drive"><span>▶</span> Drive</button>
+        <button class="nav-item" data-screen="settings"><span>⚙</span> Settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="wallet"><small>COMPANY BALANCE</small><strong id="balance-side">R 24,500</strong><div class="wallet-line"><i></i></div></div>
+        <div class="version">NO​VERA HAULAGE <span>v0.1.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb"><span>NO​VERA HAULAGE</span><i>/</i><strong id="crumb-current">Overview</strong></div>
+        <div class="top-status"><span class="status-pill"><i></i> OFFLINE READY</span><span id="clock">08:45</span><span class="weather-mini" id="weather-mini">☀ Clear</span><div class="top-avatar">TH</div></div>
+      </header>
+
+      <section class="screen active" id="screen-home">
+        <div class="welcome-row"><div><p class="eyebrow">SOUTH AFRICAN FREIGHT NETWORK</p><h1>Welcome back, driver.</h1><p class="subheading">Your next load is waiting. The open road is yours.</p></div><button class="primary-btn" id="quick-drive">▶ &nbsp; CONTINUE DRIVING</button></div>
+        <div class="hero-card">
+          <div class="hero-copy"><div class="chip">CAREER MODE <span>● ACTIVE</span></div><h2>Every load.<br><em>Every kilometre.</em></h2><p>Build your haulage company from the ground up. Take on tough rural deliveries, cross the highveld and earn your place on the road.</p><button class="gold-btn" data-screen="jobs">BROWSE FREIGHT <span>↗</span></button></div>
+          <div class="hero-scene" id="hero-scene"><div class="hero-gradient"></div><div class="hero-truck-label">FLEET 001 <span>LONG-HAUL TRACTOR</span></div></div>
+          <div class="hero-footer"><span><b>01</b> / YOUR JOURNEY STARTS HERE</span><span>GAUTENG · SOUTH AFRICA</span></div>
+        </div>
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-icon gold">R</div><div><small>COMPANY BALANCE</small><strong id="balance-home">R 24,500</strong><span class="positive">↑ Ready for your next job</span></div></article>
+          <article class="stat-card"><div class="stat-icon blue">▰</div><div><small>ACTIVE VEHICLES</small><strong>01 <sup>/ 03</sup></strong><span>One tractor available</span></div></article>
+          <article class="stat-card"><div class="stat-icon green">⌖</div><div><small>DRIVER RATING</small><strong id="rating">4.8 <sup>/ 5.0</sup></strong><span>Safe driving record</span></div></article>
+          <article class="stat-card"><div class="stat-icon orange">▤</div><div><small>DELIVERIES DONE</small><strong id="deliveries">00</strong><span>Career progress</span></div></article>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">READY TO ROLL</p><h3>Recommended contracts</h3></div><button class="text-btn" data-screen="jobs">VIEW FREIGHT MARKET →</button></div>
+        <div class="contract-row" id="recommended-jobs"></div>
+      </section>
+
+      <section class="screen" id="screen-jobs">
+        <div class="page-heading"><div><p class="eyebrow">FREIGHT MARKET</p><h1>Available contracts</h1><p class="subheading">Choose a load, check the route and deliver it in good condition.</p></div><div class="market-total"><strong>08</strong><small>OPEN CONTRACTS</small></div></div>
+        <div class="filter-bar"><span>FILTER BY ROUTE</span><button class="filter active" data-filter="all">ALL JOBS</button><button class="filter" data-filter="road">HIGHWAY</button><button class="filter" data-filter="offroad">OFF-ROAD</button><button class="filter" data-filter="heavy">HEAVY HAUL</button></div>
+        <div class="jobs-grid" id="jobs-grid"></div>
+      </section>
+
+      <section class="screen" id="screen-garage">
+        <div class="page-heading"><div><p class="eyebrow">FLEET MANAGEMENT</p><h1>Your garage</h1><p class="subheading">Inspect your tractor, tune the setup and prepare for the next contract.</p></div><div class="market-total"><strong>01</strong><small>OWNED TRUCK</small></div></div>
+        <div class="garage-layout"><div class="garage-stage" id="garage-scene"><div class="garage-caption">NO​VERA FLEET <strong>TRACTOR 001</strong><span>6×4 · DIESEL · 13-SPEED</span></div></div><div class="garage-details"><div class="chip">CURRENT VEHICLE <span>● AVAILABLE</span></div><h2>Highveld<br>Long Hauler</h2><p class="muted">A dependable 6×4 tractor built for South African highways and demanding farm access roads.</p><div class="spec-list"><div><span>Engine output</span><b>450 hp</b></div><div><span>Transmission</span><b>13-speed manual</b></div><div><span>Drive</span><b>6×4 rear wheel</b></div><div><span>Fuel capacity</span><b>600 litres</b></div><div><span>Condition</span><b id="garage-condition">100%</b></div></div><button class="primary-btn full" id="garage-drive">TAKE THIS TRUCK OUT →</button></div></div>
+      </section>
+
+      <section class="screen" id="screen-map">
+        <div class="page-heading"><div><p class="eyebrow">ROUTE PLANNER</p><h1>Gauteng freight network</h1><p class="subheading">A fictionalized regional network inspired by the Highveld.</p></div><div class="market-total"><strong>ZA</strong><small>REGIONAL MAP</small></div></div>
+        <div class="map-layout"><div class="map-panel"><canvas id="route-map" width="920" height="640"></canvas><div class="map-legend"><span><i class="legend-dot origin"></i> Depot</span><span><i class="legend-dot highway"></i> Highway</span><span><i class="legend-dot offroad"></i> Off-road</span><span><i class="legend-dot destination"></i> Delivery</span></div></div><div class="route-sidebar"><p class="eyebrow">REGION OVERVIEW</p><h2>Gauteng &<br>the Highveld</h2><p class="muted">Industrial depots, farm access roads, quarries, timber yards and inland freight corridors.</p><div class="route-destinations"><div><b>01</b><span>Johannesburg</span><small>METRO DEPOT</small></div><div><b>02</b><span>Randfontein</span><small>FARMLAND & QUARRY</small></div><div><b>03</b><span>Vereeniging</span><small>INDUSTRIAL YARD</small></div><div><b>04</b><span>Hartbeespoort</span><small>HILLSIDE DELIVERY</small></div></div><button class="primary-btn full" data-screen="jobs">FIND A CONTRACT →</button></div></div>
+      </section>
+
+      <section class="screen" id="screen-settings">
+        <div class="page-heading"><div><p class="eyebrow">SYSTEM CONFIGURATION</p><h1>Settings</h1><p class="subheading">Tune the simulator for your device and preferred controls.</p></div></div>
+        <div class="settings-grid">
+          <div class="settings-card"><h3>Graphics</h3><p class="muted">Choose a rendering profile. Performance mode is recommended for Intel integrated graphics.</p><div class="choice-row"><button class="choice active" data-quality="low">PERFORMANCE <small>Low resolution · lighter shadows</small></button><button class="choice" data-quality="high">HIGH <small>More detail · higher GPU load</small></button></div><label class="setting-line"><span>Render scale</span><input type="range" id="render-scale" min="55" max="100" value="70"></label><label class="setting-line"><span>Traffic density</span><select id="traffic-density"><option value="2">Low</option><option value="4" selected>Normal</option><option value="7">High</option></select></label></div>
+          <div class="settings-card"><h3>Driving assists</h3><label class="toggle-line"><span>ABS braking assist</span><input type="checkbox" id="abs" checked></label><label class="toggle-line"><span>Traction control</span><input type="checkbox" id="tc" checked></label><label class="toggle-line"><span>Automatic transmission</span><input type="checkbox" id="automatic"></label><label class="toggle-line"><span>Mobile steering controls</span><input type="checkbox" id="mobile-controls" checked></label><label class="toggle-line"><span>Vibration feedback</span><input type="checkbox" id="vibration" checked></label></div>
+          <div class="settings-card"><h3>Environment</h3><label class="setting-line"><span>Weather</span><select id="weather-select"><option value="clear">Clear skies</option><option value="rain">Heavy rain</option><option value="fog">Morning fog</option><option value="snow">Cold front / snow test</option></select></label><label class="setting-line"><span>Road surface</span><select id="surface-select"><option value="mixed">Mixed route</option><option value="asphalt">Asphalt</option><option value="gravel">Gravel</option><option value="mud">Deep mud</option><option value="snow">Snow and ice</option></select></label></div>
+          <div class="settings-card"><h3>Controls</h3><p class="muted">Keyboard, touch and standard gamepads are supported.</p><div class="key-list"><span>Accelerate <b>W / ↑ / RT</b></span><span>Brake <b>S / ↓ / LT</b></span><span>Steer <b>A D / ← → / Stick</b></span><span>Gear up/down <b>E / Q</b></span><span>Diff lock <b>V</b></span><span>Camera <b>C</b></span><span>Handbrake <b>SPACE</b></span></div></div>
+        </div>
+      </section>
+
+      <section class="screen drive-screen" id="screen-drive">
+        <div class="drive-top"><div><p class="eyebrow">LIVE DELIVERY</p><strong id="drive-title">No active contract</strong><small id="drive-route">Select a job from the freight market</small></div><div class="drive-top-right"><span class="chip" id="weather-chip">☀ CLEAR</span><button class="icon-btn" id="camera-btn" title="Change camera">◉</button><button class="icon-btn" id="pause-btn" title="Pause">Ⅱ</button></div></div>
+        <div class="world-frame"><canvas id="world"></canvas><div class="world-vignette"></div><div class="hud-top-left"><div class="speed-box"><strong id="speed">000</strong><span>KM/H</span><small id="gear">N</small></div><div class="hud-info"><span>ENGINE <b id="engine-health">100%</b></span><span>FUEL <b id="fuel">92%</b></span><span>LOAD <b id="load-health">100%</b></span></div></div><div class="hud-top-right"><div class="nav-mini"><canvas id="mini-map" width="180" height="180"></canvas><small id="distance">DIST 0.0 KM</small></div></div><div class="hud-bottom"><div class="hud-alert" id="road-alert">ROAD: ASPHALT</div><div class="pedals"><button id="brake-touch" class="pedal brake">BRAKE</button><button id="throttle-touch" class="pedal throttle">ACCELERATE</button></div></div><div class="drive-notice" id="drive-notice">DELIVERY READY</div></div>
+        <div class="drive-footer"><div><small>CONTRACT PAYOUT</small><strong id="payout">R 0</strong></div><div><small>ESTIMATED DISTANCE</small><strong id="remaining">0 km</strong></div><div><small>CURRENT SURFACE</small><strong id="surface-label">ASPHALT</strong></div><button class="outline-btn" id="end-drive">END DRIVE</button></div>
+        <div class="mobile-pad"><button id="steer-left">◀</button><button id="steer-right">▶</button><button id="mobile-horn">HORN</button><button id="mobile-gear">GEAR +</button></div>
+      </section>
+
+      <footer class="main-footer"><span>© 2026 NOVERA TRANSPORT GROUP</span><span>BUILT FOR THE LONG ROAD <b>◆</b></span></footer>
+    </main>
+  </div>
+  <div class="modal-backdrop hidden" id="pause-modal"><div class="modal"><div class="modal-mark">Ⅱ</div><p class="eyebrow">DRIVE PAUSED</p><h2>Take a breather.</h2><p class="muted">Your truck is safely stopped.</p><button class="primary-btn full" id="resume-btn">RESUME DRIVE</button><button class="text-btn full" id="quit-drive">RETURN TO GARAGE</button></div></div>
+  <div class="toast" id="toast"></div>
+  <script type="module" src="/src/game.js"></script>
+</body>
+</html>
