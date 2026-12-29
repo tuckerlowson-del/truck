@@ -40,6 +40,7 @@
         "deb"
       ],
       "category": "Game",
+      "maintainer": "Novera Technologies",
       "synopsis": "South African off-road trucking simulator",
       "description": "An offline-first 3D trucking simulator with freight jobs, highway and off-road routes, traffic and weather."
     },
