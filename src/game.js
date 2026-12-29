@@ -48,11 +48,15 @@ function updateMoney() {
 }
 function setScreen(name) {
   state.screen=name;
+  const worldCanvas=$("world");
+  if(name==="drive") $("world-frame").appendChild(worldCanvas);
+  else if(name==="home") $("hero-scene").appendChild(worldCanvas);
+  else if(name==="garage") $("garage-scene").appendChild(worldCanvas);
   document.querySelectorAll(".screen").forEach(el=>el.classList.toggle("active",el.id==="screen-"+name));
   document.querySelectorAll(".nav-item").forEach(el=>el.classList.toggle("active",el.dataset.screen===name));
   const labels={home:"Overview",jobs:"Freight market",garage:"Garage",map:"Route map",drive:"Drive",settings:"Settings"};
   $("crumb-current").textContent=labels[name]||name;
-  if (name==="drive") resizeRenderer();
+  if (name==="drive"||name==="home"||name==="garage") requestAnimationFrame(resizeRenderer);
   if (name==="map") drawRegionalMap();
 }
 function createRenderer() {
@@ -125,7 +129,7 @@ function buildFallbackTruck() {
 function buildTruck() {
   truckRoot=buildFallbackTruck();
   scene.add(truckRoot);
-  truckRoot.position.set(0,0,0);
+  truckRoot.position.set(roadCenter(0),0,0);
   state.truck=truckRoot;
 }
 function loadBundledModels() {
@@ -280,7 +284,8 @@ function resizeRenderer() {
   if(!renderer||!camera)return;
   const canvas=$("world"), rect=canvas.getBoundingClientRect();
   if(!rect.width||!rect.height)return;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,state.quality==="low"?.7:1.1));
+  const scale=Number($("render-scale")?.value||70)/100;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,(state.quality==="low"?.7:1.1)*scale/.7));
   renderer.setSize(rect.width,rect.height,false);
   camera.aspect=rect.width/rect.height; camera.updateProjectionMatrix();
 }
