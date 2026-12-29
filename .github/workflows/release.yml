@@ -1,0 +1,101 @@
+name: Build Android APK and Linux packages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: novera-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Package offline game for Android and Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install Java for Android
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install package tools
+        run: sudo apt-get update && sudo apt-get install -y unzip
+
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Download and bundle game assets
+        run: npm run assets:fetch
+
+      - name: Build offline web payload
+        run: npm run build
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Sync bundled game into Android
+        run: npx cap sync android
+
+      - name: Build installable Android APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cd ..
+          mkdir -p release
+          cp android/app/build/outputs/apk/debug/app-debug.apk release/Novera-Haulage-Android.apk
+
+      - name: Build Linux AppImage and Debian package
+        run: |
+          npm run package:linux
+          cp out/linux/*.AppImage release/
+          cp out/linux/*.deb release/
+
+      - name: Create release checksums
+        run: |
+          cd release
+          sha256sum * > SHA256SUMS.txt
+
+      - name: Upload build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: novera-haulage-android-linux
+          path: release/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0
+          name: Novera Haulage v0.1.0
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          generate_release_notes: true
+          body: |
+            First packaged build of Novera Haulage Simulator.
+
+            - Android APK (debug-signed and installable for testing)
+            - Linux AppImage
+            - Debian package
+            - Game assets are downloaded during packaging and included in each install for offline play.
+
+            Performance mode is the default. The app includes a procedural fallback if an optional upstream model is unavailable.
+          files: release/*
